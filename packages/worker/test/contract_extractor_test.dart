@@ -62,6 +62,41 @@ def run(mode: Literal["fast", "slow"]):
       expect(field.options, ['fast', 'slow']);
     });
 
+    test('keeps the spaces inside Literal options', () {
+      const source = '''
+def run(
+    style: Literal["Sharpen", "Sharpen and gray"] = "Sharpen",
+    stains: list[Literal["DAPI (blue)", "GFP, green"]] = [],
+):
+    return {"r": 1}
+''';
+      final fields = extractContractDraft(source).inputFields;
+      expect(fields[0].options, ['Sharpen', 'Sharpen and gray']);
+      expect(fields[1].multiple, isTrue);
+      expect(fields[1].options, ['DAPI (blue)', 'GFP, green']);
+    });
+
+    test('reads plain defaults as the form holds them', () {
+      const source = '''
+def run(
+    photo: Image,
+    sensitivity: float = 0.5,
+    lanes: int = 6,
+    bands_are: Literal["Bright", "Dark"] = "Dark",
+    label: bool = True,
+    note: str = None,
+    limit: int = MAX_LANES,
+    stains: list[str] = [],
+):
+    return {"r": 1}
+''';
+      final fields = extractContractDraft(source).inputFields;
+      expect(
+        [for (final field in fields) field.defaultValue],
+        [null, '0.5', '6', 'Dark', 'true', null, null, null],
+      );
+    });
+
     test('infers category + options from a top-level Enum', () {
       const source = '''
 class Color(Enum):

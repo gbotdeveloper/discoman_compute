@@ -145,11 +145,29 @@ List<ContractInputField> _buildInputFields(
         validationHint: '',
         options: field.options,
         multiple: field.multiple,
+        defaultValue: field.multiple ? null : _literalDefault(defaultValue),
       ),
     );
   }
 
   return fields;
+}
+
+/// A parameter's default as a form holds it: a number as written, a quoted
+/// string without its quotes, `True`/`False` as "true"/"false". Null for
+/// `None` and for anything that is not one plain literal.
+String? _literalDefault(String? source) {
+  if (source == null) return null;
+  final text = source.trim();
+  if (text == 'True') return 'true';
+  if (text == 'False') return 'false';
+  if (RegExp(r'^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$').hasMatch(text)) {
+    return text;
+  }
+  final quoted = RegExp(
+    r"""^(['"])((?:(?!\1)[^\\\n])*)\1$""",
+  ).firstMatch(text);
+  return quoted?.group(2);
 }
 
 class _ResolvedField {
@@ -210,9 +228,9 @@ _ResolvedField _resolveField(
 
 /// [annotation] without the `Optional[...]`, `X | None` or quotes around it.
 String _withoutOptional(String annotation) {
-  var compact = annotation
-      .replaceAll(RegExp(r'\s+'), '')
-      .replaceAll(RegExp(r'''^["']|["']$'''), '');
+  var compact = _compactAnnotation(
+    annotation,
+  ).replaceAll(RegExp(r'''^["']|["']$'''), '');
   final members = _splitTopLevel(
     compact,
     '|',
@@ -222,6 +240,30 @@ String _withoutOptional(String annotation) {
     r'^(?:typing\.)?Optional\[(.*)\]$',
   ).firstMatch(compact);
   return optional == null ? compact : _withoutOptional(optional.group(1)!);
+}
+
+/// [annotation] without its whitespace, except inside quoted strings, so the
+/// options of `Literal["Sharpen and gray"]` keep their spaces.
+String _compactAnnotation(String annotation) {
+  final buffer = StringBuffer();
+  String? quote;
+  for (var i = 0; i < annotation.length; i++) {
+    final character = annotation[i];
+    if (quote != null) {
+      buffer.write(character);
+      if (character == r'\' && i + 1 < annotation.length) {
+        buffer.write(annotation[++i]);
+      } else if (character == quote) {
+        quote = null;
+      }
+    } else if (character == '"' || character == "'") {
+      quote = character;
+      buffer.write(character);
+    } else if (character.trim().isNotEmpty) {
+      buffer.write(character);
+    }
+  }
+  return buffer.toString();
 }
 
 const _listAnnotationNames = {
@@ -236,7 +278,7 @@ const _listAnnotationNames = {
 /// The item annotation of `list[X]`, `Sequence[X]` or `tuple[X, ...]`, kept in
 /// its original case so Literal options survive. Null for anything else.
 String? _listItemAnnotation(String? annotation) {
-  final compact = (annotation ?? '').replaceAll(RegExp(r'\s+'), '');
+  final compact = _compactAnnotation(annotation ?? '');
   final members = _splitTopLevel(
     compact,
     '|',

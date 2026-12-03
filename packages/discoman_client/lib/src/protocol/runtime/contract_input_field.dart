@@ -29,6 +29,7 @@ abstract class ContractInputField implements _i1.SerializableModel {
     required this.options,
     bool? multiple,
     this.maxItems,
+    this.defaultValue,
   }) : multiple = multiple ?? false;
 
   factory ContractInputField({
@@ -42,6 +43,7 @@ abstract class ContractInputField implements _i1.SerializableModel {
     required List<String> options,
     bool? multiple,
     int? maxItems,
+    String? defaultValue,
   }) = _ContractInputFieldImpl;
 
   factory ContractInputField.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -62,6 +64,7 @@ abstract class ContractInputField implements _i1.SerializableModel {
           ? null
           : _i1.BoolJsonExtension.fromJson(jsonSerialization['multiple']),
       maxItems: jsonSerialization['maxItems'] as int?,
+      defaultValue: jsonSerialization['defaultValue'] as String?,
     );
   }
 
@@ -95,6 +98,11 @@ abstract class ContractInputField implements _i1.SerializableModel {
   /// Upper bound on the list length when `multiple`; null means no bound.
   int? maxItems;
 
+  /// The parameter's default in the script, as the form would hold it
+  /// ("0.5", "Lighter", "true"); null when it has none or it is not a
+  /// plain number, string or boolean.
+  String? defaultValue;
+
   /// Returns a shallow copy of this [ContractInputField]
   /// with some or all fields replaced by the given arguments.
   @_i1.useResult
@@ -109,6 +117,7 @@ abstract class ContractInputField implements _i1.SerializableModel {
     List<String>? options,
     bool? multiple,
     int? maxItems,
+    String? defaultValue,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -124,6 +133,7 @@ abstract class ContractInputField implements _i1.SerializableModel {
       'options': options.toJson(),
       'multiple': multiple,
       if (maxItems != null) 'maxItems': maxItems,
+      if (defaultValue != null) 'defaultValue': defaultValue,
     };
   }
 
@@ -147,6 +157,7 @@ class _ContractInputFieldImpl extends ContractInputField {
     required List<String> options,
     bool? multiple,
     int? maxItems,
+    String? defaultValue,
   }) : super._(
          id: id,
          parameterName: parameterName,
@@ -158,6 +169,7 @@ class _ContractInputFieldImpl extends ContractInputField {
          options: options,
          multiple: multiple,
          maxItems: maxItems,
+         defaultValue: defaultValue,
        );
 
   /// Returns a shallow copy of this [ContractInputField]
@@ -175,6 +187,7 @@ class _ContractInputFieldImpl extends ContractInputField {
     List<String>? options,
     bool? multiple,
     Object? maxItems = _Undefined,
+    Object? defaultValue = _Undefined,
   }) {
     return ContractInputField(
       id: id ?? this.id,
@@ -187,6 +200,7 @@ class _ContractInputFieldImpl extends ContractInputField {
       options: options ?? this.options.map((e0) => e0).toList(),
       multiple: multiple ?? this.multiple,
       maxItems: maxItems is int? ? maxItems : this.maxItems,
+      defaultValue: defaultValue is String? ? defaultValue : this.defaultValue,
     );
   }
 }
