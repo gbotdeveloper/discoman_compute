@@ -41,8 +41,11 @@ class WorkerConfig {
   /// common case is a machine that should reach the live backend. Point it
   /// somewhere else with `--server-url` or `DISCOMAN_API_URL` — local
   /// development passes `http://localhost:8080/`.
-  static const _defaultServerUrl =
-      'https://ca-dscm-prod-api.kindtree-c083f0e1.northeurope.azurecontainerapps.io/';
+  ///
+  /// The backend's own address, not the host it happens to run on: the
+  /// Azure-assigned name changed when the environment was rebuilt on
+  /// 2026-12-28, and every installed copy that carried it stopped working.
+  static const _defaultServerUrl = 'https://api.discoman.run/';
 
   static String _normalizeUrl(String url) => url.endsWith('/') ? url : '$url/';
 
